@@ -34,8 +34,7 @@ describe('Central de Atendimento ao Cliente TAT', () => {
     cy.get('#email').type("mikael205gmail.com")
     cy.get('#phone-checkbox').check()
     cy.get('#open-text-area').type("Testando meu teste")
-    cy.contains('button', 'Enviar')
-      .click()
+    cy.contains('button', 'Enviar').click()
 
     cy.get('.error').should('be.visible')
   })
@@ -99,13 +98,35 @@ describe('Central de Atendimento ao Cliente TAT', () => {
           .should('be.checked')
     })     
   })
-  it.only('marca ambos checkboxes, depois desmarca o último', () => {
+  it('marca ambos checkboxes, depois desmarca o último', () => {
     cy.get('input[type="checkbox"]')
       .check()
       .should('be.checked')
       .last()
       .uncheck()
       .should('not.be.checked')
+  })
+  it('seleciona um arquivo da pasta fixtures', () => {
+    cy.get('#file-upload')
+      .selectFile('cypress/fixtures/example.json')
+      .should( input => {
+        expect(input[0].files[0].name).to.equal('example.json')
+      })
+  })
+  it('seleciona um arquivo simulando um drag-and-drop', () => {
+    cy.get('#file-upload')
+      .selectFile('cypress/fixtures/example.json', { action: 'drag-drop'})
+      .should( input => {
+        expect(input[0].files[0].name).to.equal('example.json')
+      })
+  })
+  it('seleciona um arquivo utilizando uma fixture para a qual foi dada um alias', () => {
+    cy.fixture('example.json', { encoding: null }).as('exampleFile')
+    cy.get('#file-upload')
+      .selectFile('@exampleFile')
+      .should( input => {
+        expect(input[0].files[0].name).to.equal('example.json')
+      })
   })
 })
 
